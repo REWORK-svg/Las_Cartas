@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Las Cartas</title>
+    <!-- Tipografías: Cormorant Garamond & Lora (Cartas I y II) + Caveat, Dancing Script & Plus Jakarta Sans (Mis Errores I) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Dancing+Script:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta cálida por defecto (Cartas I y II) */
+        :root {
+            --bg-wall: #e4ddd3;
+            --bg-wall-shadow: #d3c9bc;
+            --env-body: #d5c8b8;
+            --env-flap-top: #cbbba8;
+            --env-flap-side: #dfd4c6;
+            --env-flap-bottom: #d8ccbc;
+            --env-inside: #b8a895;
+            --wax-seal: #7c4a46;
+            --wax-seal-dark: #5e3532;
+            --wax-seal-light: #945c57;
+            --paper-bg: #faf7f2;
+            --paper-border: #e5ddd0;
+            --text-ink: #38322e;
+            --text-muted: #786e65;
+
+            /* Paleta monocromática exclusiva para "Mis Errores I" */
+            --mono-env-base: #F2F3F5;
+            --mono-env-left: #E6E8EC;
+            --mono-env-right: #E2E4E9;
+            --mono-env-bottom: #DCDEE4;
+            --mono-env-border: #CFD2D9;
+            --mono-flap-top: #B8BCC6;
+            --mono-flap-bottom: #AEB3BE;
+            --mono-seal-bg: #959AA6;
+            --mono-seal-shadow: #7D828E;
+            --mono-text-primary: #333740;
+            --mono-text-secondary: #6E7480;
+            --mono-paper-border: #E5E7EB;
+
+            /* Paleta grafito / pizarra intensa exclusiva para "Mis Errores II" */
+            --ii-env-base: #9BA0AD;
+            --ii-env-left: #B5BAC6;
+            --ii-env-right: #AEB3C0;
+            --ii-env-bottom: #C2C6D2;
+            --ii-env-border: #8C92A0;
+            --ii-flap-top: #7E8492;
+            --ii-flap-bottom: #6C7280;
+            --ii-seal-bg: #565B68;
+            --ii-seal-shadow: #424652;
+            --ii-text-primary: #272B33;
+            --ii-text-secondary: #5A606E;
+            --ii-paper-border: #DFE2E8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, var(--bg-wall) 0%, var(--bg-wall-shadow) 100%);
+            font-family: 'Lora', Georgia, serif;
+            color: var(--text-ink);
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        /* Encabezado principal */
+        .coleccion-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .coleccion-titulo {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(2.4rem, 5vw, 3.05rem);
+            font-weight: 600;
+            font-style: italic;
+            color: var(--wax-seal);
+            letter-spacing: 0.045em;
+            line-height: 1.15;
+            text-shadow: 0 1px 0 rgba(250, 247, 242, 0.85), 0 4px 12px rgba(94, 53, 50, 0.12);
+            margin-bottom: 0.4rem;
+        }
+
+        .coleccion-subtitulo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+        }
+
+        body.carta-abierta .coleccion-header {
+            opacity: 0.22;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        /* Mesa donde reposan los cuatro sobres */
+        .mesa-sobres {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2.25rem;
+            width: 100%;
+            max-width: 720px; /* 2 x 2 */
+            perspective: 1400px;
+        }
+
+        @media (min-width: 1440px) {
+            .mesa-sobres {
+                max-width: 1440px; /* 4 en fila */
+            }
+        }
+
+        .sobre-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+        }
+
+        body.carta-abierta .sobre-item:not(.activo) {
+            opacity: 0.2;
+            transform: scale(0.93);
+            pointer-events: none;
+        }
+
+        body.carta-abierta .sobre-item.activo {
+            transform: translateY(95px) scale(0.95);
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .sobre-wrapper {
+            position: relative;
+            width: 320px;
+            height: 208px;
+            cursor: pointer;
+            transition: transform 0.35s ease;
+        }
+
+        .sobre-wrapper:hover {
+            transform: translateY(-6px);
+        }
+
+        .sobre {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-inside);
+            border-radius: 6px;
+            box-shadow: 0 20px 45px rgba(56, 50, 46, 0.16), 0 4px 12px rgba(56, 50, 46, 0.08);
+        }
+
+        .sobre::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 6px;
+            background-image: radial-gradient(rgba(56, 50, 46, 0.04) 1px, transparent 0);
+            background-size: 14px 14px;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* Hoja interior doblada dentro del sobre */
+        .hoja-preview {
+            position: absolute;
+            left: 5%;
+            bottom: 8px;
+            width: 90%;
+            height: 85%;
+            background-color: var(--paper-bg);
+            border-radius: 4px;
+            z-index: 2;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+        }
+
+        /* Solapas cálidas de los sobres I y II */
+        .solapa-izquierda {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-flap-side);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+            border-radius: 6px 0 0 6px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .solapa-derecha {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-flap-side);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+            border-radius: 0 6px 6px 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .solapa-inferior {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-flap-bottom);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 0 0 6px 6px;
+            z-index: 4;
+            filter: drop-shadow(0 -2px 4px rgba(56, 50, 46, 0.07));
+            pointer-events: none;
+        }
+
+        .solapa-superior {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 62%;
+            background-color: var(--env-flap-top);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-radius: 6px 6px 0 0;
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.3s;
+            z-index: 6;
+            filter: drop-shadow(0 4px 6px rgba(56, 50, 46, 0.12));
+        }
+
+        /* Sello de cera */
+        .sello-cera {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, var(--wax-seal-light), var(--wax-seal) 65%, var(--wax-seal-dark) 100%);
+            box-shadow:
+                0 6px 14px rgba(56, 50, 46, 0.28),
+                inset 0 2px 4px rgba(255, 255, 255, 0.22),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+            z-index: 7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+            border: 3px solid rgba(94, 53, 50, 0.45);
+        }
+
+        .sello-cera span {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            font-style: italic;
+            color: #efe5dc;
+            text-shadow: 0 1px 2px rgba(40, 20, 18, 0.5);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(239, 229, 220, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sobre-wrapper:hover .sello-cera {
+            transform: translate(-50%, -50%) scale(1.08);
+        }
+
+        .etiqueta-frente {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            white-space: nowrap;
+        }
+
+        .etiqueta-nombre {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.32rem;
+            font-weight: 600;
+            color: var(--text-ink);
+            letter-spacing: 0.05em;
+        }
+
+        .etiqueta-numero {
+            display: block;
+            font-family: 'Lora', serif;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sobre-item.activo .etiqueta-frente {
+            opacity: 0;
+        }
+
+        .sobre-item.activo .solapa-superior {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .sobre-item.activo .sello-cera {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.75);
+        }
+
+        .sobre-item.activo .hoja-preview {
+            transform: translateY(-88px);
+        }
+
+        /* ==========================================================================
+           ESTÉTICA EXCLUSIVA DEL SOBRE 3 ("MIS ERRORES I") EN GRISES PERLA / PIZARRA
+           ========================================================================== */
+        .sobre-item.tema-errores .sobre {
+            background-color: var(--mono-env-base);
+            border: 1px solid var(--mono-env-border);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px -10px rgba(51, 55, 64, 0.14), 0 4px 12px rgba(51, 55, 64, 0.06);
+        }
+
+        .sobre-item.tema-errores .sobre::before {
+            display: none;
+        }
+
+        .sobre-item.tema-errores .hoja-preview {
+            background-color: #FFFFFF;
+            border: 1px solid var(--mono-paper-border);
+            border-radius: 8px;
+        }
+
+        .sobre-item.tema-errores .solapa-izquierda {
+            background-color: var(--mono-env-left);
+            clip-path: polygon(0 0, 53% 52%, 0 100%);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .sobre-item.tema-errores .solapa-derecha {
+            background-color: var(--mono-env-right);
+            clip-path: polygon(100% 0, 47% 52%, 100% 100%);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .sobre-item.tema-errores .pocket-creases {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .sobre-item.tema-errores .solapa-inferior {
+            background: linear-gradient(180deg, #E1E3E8 0%, var(--mono-env-bottom) 100%);
+            clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+            border-radius: 0 0 12px 12px;
+            filter: drop-shadow(0 -2px 5px rgba(51, 55, 64, 0.05));
+        }
+
+        .sobre-item.tema-errores .solapa-superior {
+            height: 58%;
+            background: linear-gradient(180deg, var(--mono-flap-top) 0%, var(--mono-flap-bottom) 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 96%);
+            border-radius: 12px 12px 0 0;
+            filter: drop-shadow(0 5px 10px rgba(51, 55, 64, 0.11));
+        }
+
+        .sobre-item.tema-errores .sello-cera {
+            top: 52%;
+            background: radial-gradient(circle at 32% 28%, #A6ABB6 0%, var(--mono-seal-bg) 62%, var(--mono-seal-shadow) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow:
+                0 6px 14px rgba(51, 55, 64, 0.18),
+                inset 0 2px 4px rgba(255, 255, 255, 0.45),
+                inset 0 -2px 5px rgba(51, 55, 64, 0.22);
+        }
+
+        .sobre-item.tema-errores .sello-cera span {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-weight: 700;
+            font-size: 1.55rem;
+            color: #FFFFFF;
+            text-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+        }
+
+        .sobre-item.tema-errores .etiqueta-frente {
+            left: 8%;
+            bottom: 11%;
+            transform: none;
+            text-align: left;
+        }
+
+        .sobre-item.tema-errores .etiqueta-numero {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.62rem;
+            font-weight: 500;
+            color: var(--mono-text-secondary);
+            letter-spacing: 0.18em;
+            margin-top: 0;
+            margin-bottom: 2px;
+        }
+
+        .sobre-item.tema-errores .etiqueta-nombre {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1.52rem;
+            font-weight: 600;
+            color: var(--mono-text-primary);
+            letter-spacing: 0.01em;
+            line-height: 1.1;
+        }
+
+        /* ==========================================================================
+           MODAL ÚNICO REUTILIZABLE DE LECTURA (OCULTO POR DEFECTO AL CARGAR)
+           ========================================================================== */
+        .carta-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: rgba(40, 35, 32, 0.18);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .carta-modal-backdrop.abierto {
+            display: flex;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Papel cálido por defecto (Cartas I y II) */
+        .papel-carta {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            max-height: 82vh;
+            background-color: var(--paper-bg);
+            background-image: linear-gradient(to bottom, rgba(229, 221, 208, 0.25) 1px, transparent 1px);
+            background-size: 100% 2.1rem;
+            border: 1px solid var(--paper-border);
+            border-radius: 10px;
+            box-shadow:
+                0 25px 60px rgba(46, 40, 36, 0.24),
+                0 6px 18px rgba(46, 40, 36, 0.08),
+                inset 0 0 40px rgba(213, 200, 184, 0.22);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(24px) scale(0.96);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .carta-modal-backdrop.abierto .papel-carta {
+            transform: translateY(0) scale(1);
+        }
+
+        .carta-header {
+            position: relative;
+            padding: 1.2rem 1.75rem 0.9rem;
+            border-bottom: 1px solid var(--paper-border);
+            background-color: rgba(250, 247, 242, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .carta-titulo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            font-style: italic;
+            color: var(--wax-seal);
+        }
+
+        .carta-controles-derecha {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .indicador-scroll {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* Controles de tamaño de texto y barra de progreso (solo visibles en Mis Errores I) */
+        .controles-fuente {
+            display: none;
+            align-items: center;
+            border-radius: 9999px;
+            background-color: #F4F5F7;
+            border: 1px solid #E5E7EB;
+            padding: 2px;
+        }
+
+        .controles-fuente button {
+            background: transparent;
+            border: none;
+            padding: 0.25rem 0.65rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--mono-text-primary);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .controles-fuente button:hover {
+            background-color: #FFFFFF;
+        }
+
+        .barra-progreso-lectura {
+            display: none;
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background-color: var(--mono-seal-bg);
+            transition: width 0.1s ease-out;
+        }
+
+        /* Área de desplazamiento (Cartas I y II) */
+        .carta-cuerpo {
+            padding: 1.5rem 1.85rem 2rem;
+            overflow-y: auto;
+            max-height: 66vh;
+            line-height: 1.85;
+            font-size: 1.02rem;
+            color: var(--text-ink);
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--wax-seal) #ebe4d8;
+        }
+
+        .carta-cuerpo::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .carta-cuerpo::-webkit-scrollbar-track {
+            background: #ebe4d8;
+            border-radius: 8px;
+            margin: 8px 0;
+            border: 1px solid #dfd6c7;
+        }
+
+        .carta-cuerpo::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--wax-seal-light), var(--wax-seal));
+            border-radius: 8px;
+            border: 2px solid #ebe4d8;
+        }
+
+        .carta-cuerpo::-webkit-scrollbar-thumb:hover {
+            background: var(--wax-seal-dark);
+        }
+
+        .carta-cuerpo p {
+            margin-bottom: 1.35rem;
+            text-align: left;
+            text-indent: 1.25rem;
+        }
+
+        .carta-cuerpo p:first-of-type {
+            text-indent: 0;
+        }
+
+        .carta-cuerpo p:first-of-type::first-letter {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.7rem;
+            font-weight: 600;
+            float: left;
+            line-height: 0.88;
+            padding-right: 0.55rem;
+            padding-top: 0.15rem;
+            color: var(--wax-seal);
+        }
+
+        .carta-cuerpo p:last-of-type {
+            margin-bottom: 0.5rem;
+        }
+
+        .carta-cuerpo h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            font-weight: 600;
+            font-style: italic;
+            color: var(--wax-seal);
+            margin: 1.4em 0 0.45em;
+            border-left: 3px solid var(--wax-seal);
+            padding-left: 12px;
+        }
+
+        .carta-cuerpo .frase-cierre {
+            margin-top: 1.6em;
+            text-indent: 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            font-style: italic;
+            text-align: center;
+            color: var(--wax-seal);
+            letter-spacing: 0.08em;
+            font-size: 1.35rem;
+        }
+
+        .carta-footer {
+            padding: 0.9rem 1.75rem;
+            border-top: 1px solid var(--paper-border);
+            background-color: rgba(246, 241, 233, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .firma-detalle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .btn-cerrar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1.15rem;
+            background-color: var(--wax-seal);
+            color: #faf7f2;
+            font-family: 'Lora', serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+            box-shadow: 0 3px 10px rgba(124, 74, 70, 0.25);
+        }
+
+        .btn-cerrar:hover {
+            background-color: var(--wax-seal-dark);
+            transform: translateY(-1px);
+        }
+
+        /* ==========================================================================
+           ESTILO EDITORIAL-CALIGRÁFICO EXCLUSIVO PARA "MIS ERRORES I"
+           ========================================================================== */
+        .carta-modal-backdrop.tema-errores .papel-carta {
+            max-width: 720px;
+            max-height: 88vh;
+            background-color: #FFFFFF;
+            background-image: none;
+            border: 1px solid var(--mono-paper-border);
+            border-radius: 16px;
+            box-shadow:
+                0 24px 60px -12px rgba(51, 55, 64, 0.16),
+                0 4px 16px -4px rgba(51, 55, 64, 0.06);
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-header {
+            padding: 0.95rem 1.5rem;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #F1F2F4;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-titulo {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: var(--mono-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-titulo .separador-dot {
+            color: #CFD2D9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-titulo .subtitulo-formal-bar {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--mono-text-secondary);
+        }
+
+        .carta-modal-backdrop.tema-errores .indicador-scroll {
+            display: none;
+        }
+
+        .carta-modal-backdrop.tema-errores .controles-fuente {
+            display: inline-flex;
+        }
+
+        .carta-modal-backdrop.tema-errores .barra-progreso-lectura {
+            display: block;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo {
+            padding: 2.25rem 2.75rem 3.25rem;
+            max-height: 74vh;
+            font-family: 'Caveat', cursive;
+            font-size: var(--reader-font-size, 1.42rem);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+            color: var(--mono-text-primary);
+            scrollbar-color: #DCDFE5 transparent;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo::-webkit-scrollbar-track {
+            background: transparent;
+            border: none;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo::-webkit-scrollbar-thumb {
+            background: #DCDFE5;
+            border: none;
+            border-radius: 9999px;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo::-webkit-scrollbar-thumb:hover {
+            background: #B8BCC6;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo p {
+            text-indent: 0;
+            margin-bottom: 1.35rem;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-cuerpo p:first-of-type::first-letter {
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+            float: none;
+            line-height: inherit;
+            padding: 0;
+            color: inherit;
+        }
+
+        .encabezado-editorial-errores {
+            text-align: center;
+            margin-bottom: 2.25rem;
+            padding-bottom: 1.75rem;
+            border-bottom: 1px solid #F1F2F4;
+        }
+
+        .encabezado-editorial-errores .para-adri-manuscrito {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1.55rem;
+            color: var(--mono-text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .encabezado-editorial-errores .titulo-formal-errores {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.95rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--mono-text-primary);
+            line-height: 1.2;
+        }
+
+        .seccion-divisor-errores {
+            margin: 2.2rem 0 1.5rem;
+            padding-top: 0.4rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+        }
+
+        .seccion-divisor-errores .linea-divisor {
+            display: inline-block;
+            width: 2rem;
+            height: 1px;
+            background-color: #CFD2D9;
+        }
+
+        .carta-modal-backdrop.tema-errores .seccion-divisor-errores h3 {
+            margin: 0;
+            padding: 0;
+            border: none;
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.85rem;
+            font-weight: 600;
+            color: var(--mono-text-primary);
+        }
+
+        .carta-modal-backdrop.tema-errores .continuara-texto {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: var(--mono-text-secondary);
+            margin-top: 1.6rem;
+        }
+
+        .carta-modal-backdrop.tema-errores .carta-footer {
+            background-color: #FFFFFF;
+            border-top: 1px solid #F1F2F4;
+            padding: 0.95rem 1.5rem;
+        }
+
+        .carta-modal-backdrop.tema-errores .firma-detalle {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--mono-text-primary);
+        }
+
+        .carta-modal-backdrop.tema-errores .firma-detalle small {
+            display: block;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--mono-text-secondary);
+        }
+
+        .carta-modal-backdrop.tema-errores .btn-cerrar {
+            background-color: #F4F5F7;
+            color: var(--mono-text-primary);
+            border: 1px solid #E5E7EB;
+            border-radius: 9999px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            box-shadow: none;
+        }
+
+        .carta-modal-backdrop.tema-errores .btn-cerrar:hover {
+            background-color: #E9EBEF;
+            box-shadow: none;
+        }
+
+
+        /* ==========================================================================
+           ESTÉTICA EXCLUSIVA DEL SOBRE 4 ("MIS ERRORES II") EN GRAFITO / PIZARRA INTENSA
+           ========================================================================== */
+        @keyframes sealPulseII {
+            0%, 100% {
+                box-shadow:
+                    0 8px 18px rgba(39, 43, 51, 0.28),
+                    0 0 0 0 rgba(86, 91, 104, 0.32),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+                    inset 0 -2px 5px rgba(20, 23, 28, 0.35);
+            }
+            50% {
+                box-shadow:
+                    0 10px 22px rgba(39, 43, 51, 0.32),
+                    0 0 0 8px rgba(86, 91, 104, 0),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.42),
+                    inset 0 -2px 5px rgba(20, 23, 28, 0.35);
+            }
+        }
+
+        .sobre-item.tema-errores-ii .sobre {
+            background-color: var(--ii-env-base);
+            border: 1px solid var(--ii-env-border);
+            border-radius: 12px;
+            box-shadow: 0 16px 36px -10px rgba(39, 43, 51, 0.16);
+        }
+
+        /* El ::before se usa como borde del bolsillo frontal */
+        .sobre-item.tema-errores-ii .sobre::before {
+            inset: -1px;
+            border: 1px solid var(--ii-env-border);
+            border-radius: 12px;
+            background-image: none;
+        }
+
+        .sobre-item.tema-errores-ii .hoja-preview {
+            left: 5%;
+            right: 5%;
+            width: auto;
+            bottom: 5%;
+            height: 88%;
+            background-color: #FAFAFB;
+            border: 1px solid var(--ii-paper-border);
+            border-radius: 8px;
+            padding: 1.4rem 1.65rem;
+            box-shadow: 0 4px 16px rgba(39, 43, 51, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: hidden;
+            transition: transform 0.8s cubic-bezier(0.34, 1.28, 0.64, 1);
+        }
+
+        .sobre-item.tema-errores-ii.activo .hoja-preview {
+            transform: translateY(-58%);
+        }
+
+        .sobre-item.tema-errores-ii .prev-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #ECEEF2;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sobre-item.tema-errores-ii .prev-para {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1rem;
+            line-height: 1.5rem;
+            font-weight: 600;
+            color: var(--ii-text-secondary);
+        }
+
+        .sobre-item.tema-errores-ii .prev-titulo {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.14em;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ii-text-primary);
+        }
+
+        .sobre-item.tema-errores-ii .prev-texto {
+            font-family: 'Caveat', cursive;
+            font-size: 1.125rem;
+            line-height: 1.375;
+            color: var(--ii-text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .sobre-item.tema-errores-ii .solapa-izquierda {
+            background-color: var(--ii-env-left);
+            clip-path: polygon(0 0, 53% 52%, 0 100%);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .sobre-item.tema-errores-ii .solapa-derecha {
+            background-color: var(--ii-env-right);
+            clip-path: polygon(100% 0, 47% 52%, 100% 100%);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .sobre-item.tema-errores-ii .pocket-creases {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .sobre-item.tema-errores-ii .solapa-inferior {
+            background: linear-gradient(180deg, #C9CDD8 0%, var(--ii-env-bottom) 100%);
+            clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+            border-radius: 0 0 12px 12px;
+            filter: drop-shadow(0 -2px 6px rgba(39, 43, 51, 0.09));
+        }
+
+        .sobre-item.tema-errores-ii .solapa-superior {
+            height: 58%;
+            background: linear-gradient(180deg, var(--ii-flap-top) 0%, var(--ii-flap-bottom) 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 96%);
+            border-radius: 12px 12px 0 0;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.35s;
+            filter: drop-shadow(0 6px 12px rgba(39, 43, 51, 0.18));
+        }
+
+        .sobre-item.tema-errores-ii .sello-cera {
+            top: 52%;
+            width: 62px;
+            height: 62px;
+            background: radial-gradient(circle at 32% 28%, #6D7382 0%, var(--ii-seal-bg) 62%, var(--ii-seal-shadow) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            animation: sealPulseII 2.8s infinite ease-in-out;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+        }
+
+        .sobre-item.tema-errores-ii .sello-cera::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        .sobre-item.tema-errores-ii .sello-cera span {
+            width: auto;
+            height: auto;
+            border: none;
+            border-radius: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: normal;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: normal;
+            color: #F8F9FA;
+            text-shadow: none;
+            user-select: none;
+        }
+
+        .sobre-item.tema-errores-ii .sobre-wrapper:hover .sello-cera {
+            transform: translate(-50%, -53%) scale(1.07);
+        }
+
+        .sobre-item.tema-errores-ii.activo .sello-cera {
+            opacity: 0;
+            transform: translate(-50%, -85%) scale(0.75);
+            animation: none;
+        }
+
+        .sobre-item.tema-errores-ii .etq-destinatario {
+            position: absolute;
+            bottom: 11%;
+            left: 7%;
+            z-index: 5;
+            pointer-events: none;
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1.25rem;
+            line-height: 1.25;
+            font-weight: 600;
+            color: var(--ii-text-primary);
+        }
+
+        .sobre-item.tema-errores-ii .etq-titulo-formal {
+            position: absolute;
+            bottom: 11%;
+            right: 7%;
+            z-index: 5;
+            pointer-events: none;
+            text-align: right;
+            white-space: nowrap;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.14em;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ii-text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .sobre-item.tema-errores-ii .etq-destinatario {
+                font-size: 1.5rem;
+            }
+            .sobre-item.tema-errores-ii .etq-titulo-formal {
+                font-size: 0.875rem;
+                line-height: 1.25rem;
+            }
+        }
+
+        /* ---------- Lectura de "Mis Errores II" ---------- */
+        .btn-cerrar-sup {
+            display: none;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii {
+            padding: 0.85rem;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii {
+                padding: 1.75rem;
+            }
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .papel-carta {
+            max-width: 720px;
+            height: 90dvh;
+            max-height: 860px;
+            background-color: #FFFFFF;
+            background-image: none;
+            border: 1px solid var(--ii-paper-border);
+            border-radius: 16px;
+            box-shadow:
+                0 24px 60px -12px rgba(39, 43, 51, 0.16),
+                0 4px 16px -4px rgba(39, 43, 51, 0.08);
+            transform: translateY(42vh) scale(0.68);
+            opacity: 0;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        .carta-modal-backdrop.abierto.tema-errores-ii .papel-carta {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-header {
+            padding: 0.85rem 1.25rem;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #ECEEF2;
+            z-index: 10;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii .carta-header {
+                padding: 1rem 2rem;
+            }
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-titulo {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 600;
+            color: var(--ii-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-titulo .separador-dot {
+            color: #B5BAC6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1rem;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-titulo .subtitulo-formal-bar {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.14em;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ii-text-secondary);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-controles-derecha {
+            gap: 0.375rem;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii .carta-controles-derecha {
+                gap: 0.5rem;
+            }
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .indicador-scroll {
+            display: none;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .controles-fuente {
+            display: inline-flex;
+            background-color: #F2F4F7;
+            border: 1px solid var(--ii-paper-border);
+            padding: 2px;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .controles-fuente button {
+            padding: 0.25rem 0.625rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--ii-text-primary);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .btn-cerrar-sup {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--ii-text-primary);
+            background-color: #F2F4F7;
+            border: 1px solid var(--ii-paper-border);
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .btn-cerrar-sup:hover {
+            background-color: #E4E7ED;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .btn-cerrar-sup:active {
+            transform: scale(0.97);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .btn-cerrar-sup .txt-sup {
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii .btn-cerrar-sup .txt-sup {
+                display: inline;
+            }
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .barra-progreso-lectura {
+            display: block;
+            height: 2.5px;
+            background-color: var(--ii-seal-bg);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-footer {
+            display: none;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo {
+            flex: 1;
+            min-height: 0;
+            max-height: none;
+            padding: 2rem 1.4rem 3.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--ii-text-primary);
+            scrollbar-color: #C2C6D2 transparent;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii .carta-cuerpo {
+                padding: 3rem 3.5rem 4.5rem;
+            }
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo::-webkit-scrollbar-track {
+            background: transparent;
+            border: none;
+            margin: 0;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo::-webkit-scrollbar-thumb {
+            background: #C2C6D2;
+            border: none;
+            border-radius: 9999px;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo::-webkit-scrollbar-thumb:hover {
+            background: #8C92A0;
+        }
+
+        /* Neutraliza capitular, sangría y márgenes del estilo base dentro de esta carta */
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo p {
+            text-indent: 0;
+            margin-bottom: 0;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .carta-cuerpo p::first-letter {
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+            float: none;
+            line-height: inherit;
+            padding: 0;
+            color: inherit;
+        }
+
+        .ii-contenedor {
+            max-width: 62ch;
+            margin: 0 auto;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-encabezado {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #ECEEF2;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-titulo-formal {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.14em;
+            font-size: 1.875rem;
+            line-height: 2.25rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ii-text-primary);
+            margin: 0 0 0.75rem;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-para {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            color: var(--ii-text-secondary);
+            text-align: center;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-seccion {
+            margin-bottom: 2rem;
+            text-align: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-seccion .ii-linea {
+            display: inline-block;
+            width: 2rem;
+            height: 1px;
+            background-color: #B5BAC6;
+            vertical-align: middle;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-seccion .ii-linea:first-child {
+            margin-right: 0.75rem;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-seccion .ii-linea:last-child {
+            margin-left: 0.75rem;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-seccion h3 {
+            display: inline-block;
+            vertical-align: middle;
+            margin: 0;
+            padding: 0;
+            border: none;
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-style: normal;
+            font-size: 1.875rem;
+            line-height: 2.25rem;
+            font-weight: 600;
+            color: var(--ii-text-primary);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-prosa {
+            font-family: 'Caveat', cursive;
+            font-size: var(--reader-font-size, 1.45rem);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+            color: var(--ii-text-primary);
+            transition: font-size 0.2s ease;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-prosa p {
+            margin-bottom: 1.35rem;
+            text-align: left;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-cierre {
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            background-color: #F4F5F8;
+            border: 1px solid var(--ii-paper-border);
+            text-align: center;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-prosa .ii-cierre p {
+            margin: 0;
+            text-align: center;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--ii-text-primary);
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-firma {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #ECEEF2;
+            text-align: right;
+        }
+
+        .carta-modal-backdrop.tema-errores-ii .ii-firma p {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 600;
+            color: var(--ii-text-primary);
+            text-align: right;
+        }
+
+        @media (min-width: 640px) {
+            .carta-modal-backdrop.tema-errores-ii .ii-titulo-formal {
+                font-size: 2.25rem;
+                line-height: 2.5rem;
+            }
+            .carta-modal-backdrop.tema-errores-ii .ii-para,
+            .carta-modal-backdrop.tema-errores-ii .ii-firma p {
+                font-size: 1.875rem;
+                line-height: 2.25rem;
+            }
+            .carta-modal-backdrop.tema-errores-ii .ii-seccion h3 {
+                font-size: 2.25rem;
+                line-height: 2.5rem;
+            }
+            .carta-modal-backdrop.tema-errores-ii .ii-prosa .ii-cierre p {
+                font-size: 1.5rem;
+                line-height: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sobre-wrapper {
+                width: 300px;
+                height: 195px;
+            }
+            .sello-cera {
+                width: 54px;
+                height: 54px;
+            }
+            .sello-cera span {
+                width: 36px;
+                height: 36px;
+                font-size: 1.35rem;
+            }
+            .papel-carta {
+                max-height: 85vh;
+            }
+            .carta-header {
+                padding: 1rem 1.2rem 0.75rem;
+            }
+            .carta-cuerpo {
+                padding: 1.2rem 1.25rem 1.6rem;
+                font-size: 0.96rem;
+                line-height: 1.78;
+            }
+            .carta-footer {
+                padding: 0.8rem 1.2rem;
+            }
+            .indicador-scroll span {
+                display: none;
+            }
+            .carta-modal-backdrop.tema-errores .carta-cuerpo {
+                padding: 1.6rem 1.35rem 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="coleccion-header">
+        <h1 class="coleccion-titulo">Las Cartas</h1>
+        <p class="coleccion-subtitulo">Toca el sello de un sobre para abrir y leer su carta</p>
+    </header>
+
+    <main class="mesa-sobres" id="mesaSobres"></main>
+
+    <!-- Único contenedor de lectura activo a la vez -->
+    <div class="carta-modal-backdrop" id="modalBackdrop" aria-hidden="true">
+        <article class="papel-carta" id="papelCarta" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+            <header class="carta-header">
+                <h2 class="carta-titulo" id="modalTitulo"></h2>
+                <div class="carta-controles-derecha">
+                    <div class="indicador-scroll" title="Desliza hacia arriba o abajo para leer">
+                        <span>Desliza para leer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14M19 12l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                    <div class="controles-fuente" role="group" aria-label="Tamaño de texto">
+                        <button type="button" id="btnReducirFuente" title="Reducir tamaño de letra">A-</button>
+                        <button type="button" id="btnAumentarFuente" title="Aumentar tamaño de letra">A+</button>
+                    </div>
+                    <!-- Botón superior (solo visible en Mis Errores II) -->
+                    <button type="button" class="btn-cerrar-sup" id="btnCerrarCartaSup" title="Guardar carta en el sobre">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                        </svg>
+                        <span class="txt-sup" id="textoBtnCerrarSup">Guardar carta</span>
+                    </button>
+                </div>
+                <div class="barra-progreso-lectura" id="scrollProgressBar"></div>
+            </header>
+
+            <div class="carta-cuerpo" id="modalCuerpo"></div>
+
+            <footer class="carta-footer">
+                <span class="firma-detalle" id="modalFirma"></span>
+                <button type="button" class="btn-cerrar" id="btnCerrarCarta">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    <span id="textoBtnCerrar">Guardar en el sobre</span>
+                </button>
+            </footer>
+        </article>
+    </div>
+
+    <script>
+        const CARTAS = [
+            {
+                id: 1,
+                sello: 'I',
+                destinatario: 'Para Adri',
+                subtituloSobre: 'Primera carta',
+                tituloModal: 'Carta I — Para ti, Adri',
+                textoBotonCerrar: 'Guardar en el sobre',
+                firmaHTML: 'Con sinceridad',
+                contenidoHTML: `
+                    <p>Hola, Adri. Si lees esto, gracias. La verdad te escribo porque yo sí quiero una oportunidad más, Adri; una oportunidad que será distinta. Sé perfectamente que tú has de pensar —quizás no directamente, pero sí en parte— que si me dieras otra oportunidad volveríamos a lo mismo: los mismos problemas, las mismas inseguridades, las mismas acciones y los mismos errores. Pero no es así, Adri, yo no quiero eso. Si estoy aquí es para demostrártelo y empezar todo desde cero, conociéndonos bien, sabiendo los gustos de cada quien, fecha de cumpleaños, gustos musicales, gustos literarios y cosas así. Dirás que para qué, si ya las conocemos desde antes, pero eso fue antes; yo no quiero retomar algo del pasado ni repetirlo, sino construir algo nuevo, totalmente distinto y mejor, porque de eso se trata. Como te digo, solo te pido una oportunidad más para que veas, sientas y digas que sí hubo un cambio en general, ya que lo nuestro terminó por unos errores; errores que no son tan graves como el hecho de que tú o yo hubiéramos tomado la decisión de faltarle el respeto a la confianza del otro. Sin embargo, no fue así, sino que terminó por varios errores que no supimos tratar.</p>
+                    <p>Mis errores fueron ser muy egoísta contigo —no tenía malas intenciones, pero se me pasó algo importante: saber si realmente eso era lo que querías—, ser alguien enojado que por cualquier cosa estalla en rabia, y descuidarme no solo de ti, sino de lo nuestro, por el hecho de estudiar, ir a trabajar un tiempo donde mi padre y llegar a casa a estudiar más los temas. Por último, el regañarte tanto y decir las cosas sin pensar... bueno, ya sabes.</p>
+                    <p>Sin embargo, los tuyos fueron el no haberme comunicado nada —a pesar de que te decía que me contaras si estabas mal o algo por el estilo— y ese acto de impotencia al decir todo lo que sentías sin dejarme explicar ni tratar nada, simplemente soltarlo y alejarte. Sé que es duro, pero yo sí reconozco mis errores. Si bien lo nuestro terminó por problemas, si lo ves bien, son problemas que se pueden solucionar y tratar. ¿Por qué? Porque terminó por un acto de impulso, un impulso de decir todo sin esperar a la otra persona. No nos dañamos la confianza ni nos dañamos físicamente; nos dañamos por simples errores que se podían tratar y arreglar dejando explicar y hablar, actuando y sabiendo de qué manera hacerlo. Además, sé que aunque no lo digas, no lo aceptes o simplemente no quieras, sabes que tengo un punto: que casi todo lo que he dicho es correcto y es justamente por lo que pasó esto. Si bien no es que sea el 100 % tal cual lo digo, sabes que en gran parte es así.</p>
+                    <p>Como te digo, Adri, yo solo quiero una oportunidad más: primero para irte conociendo de nuevo, esta vez bien, y seguir conociéndote mientras pasa el tiempo. No te puedo decir que no tendremos más errores, porque no es así; tú y yo teníamos, tenemos y tendremos más errores, ya que no somos perfectos. Somos humanos, y los errores hacen que seamos personas y no robots —e incluso los robots tienen desperfectos aun siendo hechos para "ser perfectos"—. El único ser que fue, es y será perfecto es Dios. ¿A qué voy con esto?, te preguntarás. A que, a pesar de que tengamos más errores, esta vez será distinto: será distinto en la manera en que los tratamos, dando el 100 % de confianza para hablar, para resolver y para decir lo que uno siente. No te digo "te lo prometo" porque las promesas se rompen, ni te digo "te lo juro" porque jurar en vano además es malo, sino que te lo aseguro: hoy no será igual, todo será distinto, hoy no será como fuimos en el pasado, hoy todo será diferente.</p>
+                    <p>Inseguridades de ti nunca tuve —de ti hacia mí no lo sé, la verdad—, pero yo de ti nunca tuve porque deposité en ti mi confianza. Tuve las inseguridades típicas ("soy feo, estoy gordo, me doy asco" y cosas así), pero nunca dudé de ti. Fueron nada más errores que tanto tú como yo dejamos de lado, en segundo plano, y los "ignoramos" aun sabiendo que ahí estaban. Poco a poco se fueron acumulando más y más, hasta un punto donde llegó un impulso, una acción, una decisión que hizo que todo se desbordara, como si de una copa de vino se tratara que, al servirle demasiado, rebalsó. Pero esta vez será distinto, te lo aseguro: no importa el error, sentimiento, inseguridad, logro o cualquier cosa; sea lo que sea, se hablará correctamente.</p>
+                `
+            },
+            {
+                id: 2,
+                sello: 'II',
+                destinatario: 'Para Adri',
+                subtituloSobre: 'Segunda carta',
+                tituloModal: 'Carta II — Para Adri',
+                textoBotonCerrar: 'Guardar en el sobre',
+                firmaHTML: 'Con sinceridad',
+                contenidoHTML: `
+                    <p>Hola, Adri. Si lees esto, gracias. Vengo aquí delante de ti para hablar de distintas cosas que no he alcanzado a decirte o que simplemente no te he dicho. Si te preguntas por qué vuelvo a hacer otra carta, es porque quiero que mis mensajes y palabras te transmitan toda la sinceridad y honestidad con la que estoy hablando en cada letra, palabra, oración y párrafo. Por eso estoy aquí de nuevo.</p>
+                    <p>Tengo muchas cosas que decirte y contarte. Sé que es difícil, primero que nada, ya que si bien te ando pidiendo una oportunidad más, no es para dañarte, volver a lo mismo ni recurrir a los mismos errores y acciones. No es así, ya que hoy será distinto. Dirás tú: "¿Por qué será distinto si terminó mal?". Porque esta vez yo te lo aseguro, te lo prometo y te lo juro. Sé que no pude ser el primero con quien empezaste, ni el segundo; y lo mismo, no seré el primero a quien tú perdonaste y tampoco el segundo. Pero sí quiero ser el primero en que de verdad haga realidad cada palabra dicha, el que de verdad aproveche esa segunda oportunidad sin desperdiciarla como los demás.</p>
+                    <p>Y tú dirás: "¿Qué tiene que ver?". Es para entender que yo sí cambié, aprendí de mis errores y quiero volver a intentarlo una vez más, donde todo será distinto. Errores tendremos tú y yo; mas sin embargo, será distinto porque, por más mínimo que sea el error, hay que tratarlo en el mismo instante, sin importar el tiempo, lugar, hora ni fecha, ya que eso fue lo que nos mató: la falta de comunicación por mi parte.</p>
+                    <p>Me refiero al hecho de no preguntarte si estabas bien, decirte lo mucho que te amo y lo agradecido que estoy contigo; un audio, una nota o un mensaje que te inspire a seguir adelante intentando y tratando. Además de haber sido el egoísta que trató de cuidarte, pero sin preguntar si realmente tú querías eso, si tú deseabas eso y de la forma en que mi persona lo estaba haciendo, además de ser la persona explosiva que se enojaba por todo sin razón aparente.</p>
+                    <p>Y tus errores fueron el guardarte cómo realmente te sentías y qué querías; eso, sumado a mi falta de comunicación, hizo que pasara lo que pasó. El no preocuparnos o decirnos si realmente estábamos bien, o el hecho de que cada error mínimo simplemente lo guardábamos y no lo comunicábamos por miedo a que yo me enojara o a que terminara en pelea. Eso fue lo que se fue acumulando poco a poco hasta estallar, en donde tomaste un acto de impulso en el que pasó lo que pasó, pero sin dejar explicar, sin dejar de intentarlo, tratar y hablar, sino que simplemente pasó.</p>
+                    <p>Pero a pesar de eso, ¿sabes algo? Aunque pasó eso, hay algo que no se destruyó y fue la confianza. Porque si hubiéramos perdido eso, en este preciso momento no estaríamos uno con el otro intercambiando un par de palabras. La confianza no se destruyó porque yo puse en ti eso y tú en mí; y a pesar de todo fue algo que no se destruyó y que pudo ser un error mayor, por no decir el fin, en donde a ti te salían a cada rato declaraciones y, por mi lado, el hecho de rechazar a personas.</p>
+                    <p>Como una vez que fue literalmente lo más grave que pasó: una cuenta me escribió de la nada y me dijo de una "sé mi novio", y le dije que no, que tenía relación a distancia. Esa cuenta siguió insistiendo más y más al punto que me dijo que no le importaba, que ella no se daría cuenta y que podría ser yo su novio también. Como cualquier persona pude haber cedido; yo no, no soy así, simplemente le dije que no y la bloquee. Y el caso más evidente, donde tu prima se me declaró y, a pesar de que me dijo "no le digas a Adri", fue lo primero que hice: decírtelo. No para demostrar que soy un buen hombre ni para quedar bien, sino para demostrar que tu confianza en mí era correcta, y lo mismo mi confianza en ti.</p>
+                    <p>Ahí, en ese preciso momento, es donde te das cuenta de que errores siempre habrá, sin importar quién sea; pueden ser famosos, influencers, jugadores, cantantes y demás, y aun así hay errores, hay discusiones por cosas mínimas y peleas por detalles pequeños, pero es algo normal. Cada relación tiene tres etapas: el enamoramiento, la etapa más difícil que es la prueba, y la última, el amor verdadero, la cual es la más bella de todas.</p>
+                    <h3>El Enamoramiento</h3>
+                    <p>Es la primera etapa en la que tú te esfuerzas en ganarte a esa persona con presentes, salidas, detalles, acciones y frases que te hacen creer cosas hermosas con ella, en donde ves cómo es la persona, sus sentimientos, acciones y cosas pequeñas que te hacen sentir enamoramiento.</p>
+                    <h3>La Prueba</h3>
+                    <p>Es la etapa en donde ya llevan cierto tiempo, donde ya se conocen mejor y bien, pero es la más dura y difícil porque ahí es donde empieza la verdadera prueba: donde todo son peleas, problemas, malos entendidos, errores y donde uno siente que ya no siente nada por la otra persona; donde todo se vuelve más una rutina que una relación, donde tú no sabes qué hacer y poco a poco te vas cansando, aislando emocionalmente y agüitando; donde realmente conoces más a fondo a la persona, pero ahí, en ese momento, es donde todos fracasan, donde todos terminan por no saber llevar las cosas y no saber cómo tratarlo.</p>
+                    <h3>El Amor Real</h3>
+                    <p>Y llegamos a la última etapa, donde es la más difícil de lograr y alcanzar, no solo por el tiempo que se necesita para llegar a ella, sino también por el nivel de madurez que se requiere. Es donde los problemas, errores y faltas quedan de lado, donde esas fallas se tratan con bien, donde de verdad ya no es enamoramiento, sino amor: un amor que es mutuo sin importar las fallas, porque gracias a esos errores es donde ahora están o han llegado, y donde ya están destinados a más.</p>
+                    <p>Y es ahí precisamente donde nos falló: el dejar que un error de un acto de impulso, la falta de comunicación, el que todo se sintiera una rutina, el egoísmo y la retención de sentimientos, emociones, hechos, errores y preguntas nos llevaran a un acto de impulso para acabar con todo sin siquiera preguntar: "¿Realmente tuve que haber actuado así?", sin dejar explicar, sin dejar hablar ni dejar de tratar.</p>
+                    <p>Por mi parte, es cierto que actué mal; ser egoísta, enojado, retener mis emociones y sentimientos y la falta de comunicación influyeron a que todo acabara así. Aunque varias veces yo decía "¿Cómo estás?" o "¿Cómo te sientes?", solo recibía como respuesta un "estoy bien", mas sin embargo no era así, y lo mismo para mí. A pesar de nuestra edad y mentalidad, somos dos adolescentes a los que nos falta mucho por aprender, mas sin embargo fue por unos errores que se podían tratar y explicar; y no fue la confianza, ya que, siendo sincero, si hubiera sido la confianza, ni yo estaría aquí mismo delante de ti ni tú tampoco.</p>
+                    <p>Con la falta de comunicación me refiero no solo a no comunicarnos cómo realmente nos sentimos, sino también a ciertas acciones, y tengo muchas que contarte. Hay cosas que se deben a la falta de comunicación, y para mejorarlas o tener mejor comunicación te cuento una de ellas: yo tenía un plan para este fin de año, el cual era una sorpresa. El problema fue no decirte que tenía una sorpresa, aunque quedaras con la duda e inquietud de querer saber y estuvieras ansiosa por ello; ese fue mi error, y siento que tú pensabas que era mi falta de atención y comunicación.</p>
+                    <p>Lo que estaba haciendo en conjunto con unos amigos —a los cuales les agradezco— era una página web de nosotros en donde tú, yo y quien fuera pudiera acceder y ver nuestra linda historia, donde pudieran ver tus cartas, dibujos, mensajes y demás, todo por apartados. No solo eso, sino un resumen de momentos, y el mural —que no sé si te gustó—, para el cual tenía una idea especial en colaboración con mis amigos: que pudieras ver la imagen y al darle clic a cada dibujo te soltara una breve explicación sobre qué significa ese dibujo para mí, además de poder ampliar la imagen y ver a detalle los dibujitos.</p>
+                    <p>Así podrías ver tus cartas, mis cartas y ver el repositorio de códigos que yo te realicé, así como cosas de videojuegos favoritos, gustos y demás, todo en un servidor —es decir, un alojamiento en internet— reforzado para que nadie viniera y lo arruinara. Por esto también estaba cansado al esforzarme, y esos pocos códigos, como uno que tengo ya en internet, es lo que quedó: un vago recuerdo y un fugaz proyecto que no vio la luz, que quedó a medias y se apagó. Hoy ya se desmoronó todo, el servidor se apagó y algunas fotos están en mi otro teléfono. Mi error fue no decírtelo porque quería que fuera una sorpresa, algo que tú pudieras visitar cada vez que quisieras, además de añadir minijuegos para poder jugar tú y yo sobre las cosas que nos gustan y lo que hacemos.</p>
+                    <p>Y te preguntarás cómo por qué: también añadiría una historia que se iría actualizando con el paso del tiempo, en donde se agregaría más contenido en un libro llamado <em>"El amor de mis ojos"</em>, en donde iría de principio a fin cómo sucedió lo de nosotros. Esto lo hice pensando en ti, que te gusta leer y escribir, pero esta vez sería yo quien haría eso: escribir la historia con palabras mías, mas sin embargo tú dando tu opinión y teniendo el poder de corregirla. Son cosas que son lindas, pero la falta de comunicación hizo pensar que todo estaba siendo rutinario y pasó lo que pasó.</p>
+                    <p>Sé que mi personalidad caótica y mis actitudes fueron más un error, y que fui más un obstáculo en tu mente que algo bueno. En el fondo solo soy un simple niño que fue rechazado, que fue agarrado como última opción, donde me dejaron con el amor en las manos y me juzgaron porque quería como una persona vieja, como algo antiguo, alguien anticuado. De ahí mi personalidad fría, caótica y graciosa; aunque por dentro me podría estar muriendo, por fuera no aparentaba estar mal.</p>
+                    <p>Si ves, yo tengo un gran odio al romance, ya sea género literario o cinematográfico, y lo odio porque alguna vez fui el que se creyó y quería algo así como eso, donde eran parejas felices, y yo creí en eso y quería eso. Lo de <em>Crepúsculo</em> y demás a mí me parece cursi, sí, mas sin embargo me gusta; no por la película en sí, sino por lo que genera y por lo que se ve: el "hasta donde llega por el amor de una persona", donde se ven las acciones que toma alguien al amar a otra persona y ver cómo se supera a sí mismo para seguir adelante y seguir con esa persona. Al darme cuenta de que casi no hay personas así hoy en día me fui desilusionando y oculté eso; aunque te diga que odio leer y escribir, yo fui un poeta, me gustaba hacer poemas y escribir versos donde se expresa lo que uno siente, mas sin embargo todo eso fue quedando oculto al darme cuenta de que no había personas así... hasta que apareciste tú. Tenías pareja y lo demás es historia.</p>
+                    <p>Hay cosas que no hice no por miedo o pena, sino por el pensamiento de poder perjudicarte a ti. Un ejemplo fue cuando me quería poner tu foto de perfil en WhatsApp, mas sin embargo me dijiste que no sabías, y por no querer afectarte no lo hice, y quizá te causó alguna decepción. ¿Sabes qué hice sin preguntarte, sin decirte nada y sin consultarte? Me puse tu foto de perfil en Instagram. Cualquiera puede verlo como un gesto lindo y ya, o como algo tonto; yo lo vi como una oportunidad, ya que yo sí quería, y sin importar tu opinión lo hice. No sé si a ti te gustó, pero a mí sí, y lo hice no porque era un deseo tuyo, sino de corazón, porque mi corazón quería sorprenderte.</p>
+                    <p>Ahí es donde uno se da cuenta de que, a pesar de los errores que tenga, sigue tratando de dar todo de sí mismo; mas sin embargo los factores que pasaron terminaron afeando todo y, como toda relación, quedándose en la etapa más común, la segunda etapa: "La Prueba".</p>
+                    <p>Por eso estoy aquí, Adri, porque terminó por algo que pudo ser tratado y explicado, porque prefiero estar pidiendo una oportunidad más sabiendo que algo de lo más importante no se destruyó: la confianza. Sé que en este poco tiempo he aprendido cosas en las cuales yo estaba equivocado, y quiero una oportunidad más; no para volver a lo que teníamos ni recurrir a lo anterior, sino para volver a reconstruirlo desde cero, empezando poco a poco, conociéndote de nuevo sin importar si eso tú y yo ya lo sabemos, ya que de eso se trata empezar desde cero. Y solo te pido eso...</p>
+                    <p class="frase-cierre">CONFÍA EN MÍ OTRA VEZ.</p>
+                `
+            },
+            {
+                id: 3,
+                temaClase: 'tema-errores',
+                sello: 'E',
+                destinatario: 'Para Adri',
+                subtituloSobre: 'Destinataria',
+                tituloModalHTML: 'Para Adri <span class="separador-dot">•</span> <span class="subtitulo-formal-bar">Mis Errores I</span>',
+                textoBotonCerrar: 'Guardar',
+                firmaHTML: '<small>Atentamente,</small>Melvin Elías Valencia Salazar (Elías)',
+                contenidoHTML: `
+                    <div class="encabezado-editorial-errores">
+                        <p class="para-adri-manuscrito">Para Adri</p>
+                        <h2 class="titulo-formal-errores">MIS ERRORES I</h2>
+                    </div>
+                    <p>Hola. Primero que nada, me presento: mi nombre es Melvin Elías Valencia Salazar, o como me suelen llamar, Elías, y vengo aquí delante de ti para darte a conocer todos mis errores; errores que, al parecer, fueron los que afectaron lo que nosotros tuvimos un tiempo atrás. La única manera de hacerlo es por medio de esta carta, la cual está escrita con toda sinceridad, honestidad y autenticidad.</p>
+                    <p>Como he dicho anteriormente y como hablamos en las cartas I y II, sé que esta vez es distinto. No vengo aquí pidiendo algo, sino más bien reconociendo mis errores; reconociendo lo malo que he hecho, lo que he pasado y cómo de manera negativa esto te afectó. Y no te culpo, pues... siempre he sido más un error que algo bueno en la vida de quien sea, siendo la última opción, la última esperanza y siendo a quien todos acuden. Y bueno, ¿qué puedo decir, no? Pues eso, nada. Vengo a reconocer cada error mío, a detalle, sin mentir ni disimular, sino con la verdad completa.</p>
+                    <p>Sé que al pasar todo este tiempo junto a ti, a pesar de mis errores, mis faltas, fallos e inseguridades, siempre traté de ser una buena persona. Sé que hoy a ti te ha de dar igual y no te culpo, pero ese no es el punto; el punto es que mis errores y todo lo demás son algo que hacen de mí la persona que soy. Sé que está mal, pero así es y así será. Sé que hay errores que puedes tratar, mas sin embargo hay errores que no se tratan con palabras, sino que viven arraigados a tu personalidad y presencia, aunque se pueden ir quitando conforme pasa el tiempo. Uno de mis principales errores es la falta de comunicación.</p>
+                    <div class="seccion-divisor-errores">
+                        <span class="linea-divisor"></span>
+                        <h3>La falta de comunicación</h3>
+                        <span class="linea-divisor"></span>
+                    </div>
+                    <p>Si bien no es un error muy grave que digamos, está muy, pero muy mal, y a pesar de todo era un error que conforme pasaba el tiempo se me fue quitando. Te preguntarás: ¿cómo se fue quitando si ni siquiera hablamos en persona? Y ese es el punto, Adri. Si bien la comunicación suele darse de manera personal frente a frente, no hay necesidad de que siempre sea así. Sé que en el fondo sabes que tengo razón, aunque por alguna razón aparente lo niegues o simplemente digas que no es así: «No hay necesidad de conocer a una persona físicamente para conocerla realmente». Son palabras mías, sí, pero eso no quita el hecho de que sean verdad. ¿Sabes por qué? Porque el solo hecho de haber interactuado con un extraño como yo te dio la suficiente confianza como para contarme cosas personales, hechos íntimos o simplemente cosas que para ti significan o significaban un montón, y a pesar de todo me tuviste confianza. Te conocí a través de una pantalla, sí; como tú dijiste, ni siquiera nos conocemos en persona y tienes razón. Sin embargo, te conocí lo suficiente y tú a mí, sin filtros ni detalles que omitir. Tal como me conociste soy en realidad: sin filtros, sin detalles ocultos, simple y sencillamente soy yo de la manera más transparente posible, sin dramas ni nada.</p>
+                    <p>Sé que mi falta de comunicación se debe y se debió a distintos factores que no sé si supiste entender a la perfección o si simplemente no los entendías en ese tiempo. No vengo aquí a justificar mis actos, de los cuales me arrepiento demasiado. Si bien dije en la carta II, uno de mis errores fue el hecho de no comunicarme contigo, aunque fuera con una nota, un texto, un mensaje de voz o algo que decirte para que tú avanzaras y siguieras adelante, o contarte sobre alguna sorpresa. Ese fue mi error: sorpresas tenía, y muchas. Una de ellas —y en mi opinión la más grande, citada en la carta II— era un megaproyecto que tenía, y mi error fue no decirte: «Te tengo una sorpresa para fin de año». Con ese mensaje, si bien no hubiera arreglado nada, te habría dado la esperanza y las ganas de seguir adelante aunque fuera un poco más para ver realmente de qué se trataba.</p>
+                    <p>Ese fue mi error, y muchos más, como el hecho de no decirte con toda sinceridad cómo realmente me sentía. Aunque contigo pasaba algo similar —es decir, retener los sentimientos, emociones, errores y fallas del uno hacia el otro sin comentarlos—, eso fue lo que poco a poco nos fue hundiendo más y más, al punto de llegar a pensar, creer y afirmar que ya no sentíamos nada el uno por el otro, donde todo era una rutina gris sin sentimientos ni emociones, donde todo parecía un pasatiempo más o una obligación en lugar de algo que te llene de energía y esperanzas. Sé perfectamente que fue uno de mis principales errores y que, de haberse solucionado, habríamos llegado más lejos o terminado en mejores términos.</p>
+                    <p>Realmente, en la carta II están los motivos por los que quiero volver a intentarlo contigo solo una vez más; una vez en la que, si volvemos a lo mismo, simplemente se termina todo. Sé que será distinto, porque todos cometemos, tenemos y estamos llenos de errores, pero será distinto porque se solucionarán de manera detenida, sin importar qué tan graves o leves sean: en el mismo día, en el mismo lugar, en la misma hora, en el mismo minuto y en el mismo instante en que sientas que se cometió ese error, ahí en ese preciso momento se hablará, tal como dice en la carta II. Mi error fue no comunicarme realmente contigo como tú hubieras querido, y así muchas cosas más.</p>
+                    <p>Sé que no hablas conmigo no porque te traiga recuerdos o cosas así, ni porque simplemente sientas algo más, sino por el hecho de que... soy yo. Soy yo a quien no le quieres hablar, ya que los motivos por los que todo terminó fueron un acto de impulso, la falta de comunicación y el parecer que todo era una rutina. Sin embargo, sabes que la confianza y lo que en realidad somos —lo más fuerte— no se rompió. Pero no es por eso, sino por el hecho de ser yo; ser yo quien una vez estuvo a tu lado y hoy está rogando. Si bien en el tiempo que estuvimos juntos y cuando terminó pensaste que era porque todo era rutinario, hoy no hablas conmigo aunque sé cómo son tus días: de lunes a martes sales con tus padres y de miércoles a domingo estás en casa, y aunque haces tus deberes, quehaceres del hogar y demás, siempre queda tiempo libre en el que buscas qué hacer. No te culpo, es lo que cualquier persona hace, pero hablar conmigo resulta muy difícil por el simple hecho de ser yo a quien le hablas. Perdóname, y tampoco te culpo; siempre he sido la última persona a quien le hablan y acuden. Sé que mis errores y la falta de comunicación ocasionaron esto, y sí quisiera volver a empezar desde cero, donde los errores sean parte del día a día, sí, pero donde se sepan resolver; no solo tratar, sino resolver definitivamente, como la falta de comunicación.</p>
+                    <div class="seccion-divisor-errores">
+                        <span class="linea-divisor"></span>
+                        <h3>Mi egoísmo</h3>
+                        <span class="linea-divisor"></span>
+                    </div>
+                    <p>Si bien mi egoísmo no era egoísmo puro como tal, sí formaba parte de él al actuar de manera protectora sin pensar si realmente era lo que tú querías, haciéndolo a mi manera y no como tú lo necesitabas. Ese fue mi error, además del anterior, y perdóname por cometer tantas faltas, tantos errores y tantas fallas que fueron por mi causa. Sé que hay muchos defectos en mí y en ti, sin importar la persona que seamos; sin embargo, estoy aquí reconociéndolos.</p>
+                    <p>Puedes preguntarte: ¿por qué hasta ahorita lo estás haciendo? Porque hay un dicho que dice: «Uno no sabe lo que tiene hasta que lo pierde». Y si bien el dicho tiene mucha razón, también hay que ver de qué manera se perdió, porque a veces todo se pierde por pequeños malentendidos, errores o acciones, y eso es lo difícil: que todo se derrumbe por cosas pequeñas que se pueden hablar, tratar y charlar sin tanta complicación. Y ¿qué pasó? Mi egoísmo te hizo sentir y entender que fui una mierda de persona, que fui un estúpido queriendo protegerte sin siquiera saber si era algo que tú querías o algo que realmente debía hacer.</p>
+                    <p>Perdóname por mis errores. Soy un chico con demasiados errores, errores que hacen de mí la persona que soy: alguien obstinado, inteligente, atento, detallista, meloso y cariñoso, pero también alguien algo enojado, algo celoso, alguien tonto; alguien a quien le cuesta decir cómo realmente se siente aun sabiendo que es necesario, alguien a quien le cuesta expresarse y demostrar afecto porque es su primera relación a distancia. Por eso mismo, este caos andante, este ente de destrucción quiere una oportunidad más, porque sabe que, a pesar de su personalidad caótica y desastrosa, no cometió un error grave; si bien cometió muchas faltas y errores, son errores que se pudieron tratar, mejorar y eliminar, pero no se le dio la oportunidad de hablar, expresarse ni dar una opinión o idea. Solo quiere eso: volver a intentarlo de nuevo, pero esta vez desde cero y siendo totalmente distinto, como está escrito en la carta II.</p>
+                    <p>Regresando al tema, sé bien que no hablas conmigo seguidamente por ser yo y por saber quién soy, y eso te genera el deseo de no hablar conmigo. Como te dije, no te preocupes: si bien tengo amigos a montones, nunca he tenido un amigo a quien verdaderamente decirle cómo me siento y cómo me quisiera sentir. La única persona con la que me podía expresar era contigo, y aunque no es ni era tu obligación, ahí estabas. ¿Sabes por qué? Porque sabes perfectamente que yo te tenía confianza a ti y tú a mí, y sabías que cuando estaba contigo de esa manera no era esa persona fuerte, chola, alta, con personalidad fría y egocéntrica, sino un niño al que le tocó madurar muy temprano; un niño que nunca sintió el afecto real de sus padres, al que criticaban si algo salía mal; un niño que se ve seguro de sí mismo por fuera, pero que por dentro siempre fue un inseguro que buscaba aparentar total seguridad sin estar seguro de sí mismo.</p>
+                    <p>Con esto te puedes dar cuenta de que no hay necesidad de conocer a una persona físicamente para conocerla muy bien, sino que solo con simples palabras que sientas que son genuinas te das cuenta de que entiendes, comprendes y conoces a esa persona. Mi egoísmo te hizo pensar que no me conoces realmente, y es verdad: no me conoces del todo porque puedo aparentar delante de ti ser alguien frío, despiadado y sin miedos, cuando en realidad solo soy una persona haciéndose la fuerte que quisiera quebrar en llanto diciendo cómo realmente se siente.</p>
+                    <p>Perdóname por eso y por causarte cosas que no eran. Yo solo estaba tratando de protegerte porque sé cómo se siente que te dejen con el amor en las manos o tirada, y si bien lo logré, no fue de la manera en que quería. Sé que a ti te puede dar igual, pero yo solo quiero lo que dice en la carta II: que me des esa oportunidad más, y ya, de demostrar cómo he cambiado, cómo he madurado más aún y cómo quiero hacer las cosas bien esta vez...</p>
+                    <p class="continuara-texto">Continuará...</p>
+                `
+            },
+            {
+                id: 4,
+                temaClase: 'tema-errores-ii',
+                sello: 'E',
+                destinatario: 'Para: Adri',
+                subtituloSobre: 'MIS ERRORES II',
+                tituloModalHTML: 'Para Adri <span class="separador-dot">•</span> <span class="subtitulo-formal-bar">MIS ERRORES II</span>',
+                textoBotonCerrar: 'Guardar carta',
+                fuente: { base: 1.45, min: 1.18, max: 1.88 },
+                previewHTML: `
+                    <div class="prev-cabecera">
+                        <span class="prev-para">Para Adri,</span>
+                        <span class="prev-titulo">MIS ERRORES II</span>
+                    </div>
+                    <p class="prev-texto">Si bien sé que, a pesar de mis errores, no soy una mala persona —y mucho menos quiero justificar mis fallos, pues reconocerlos es prueba de ello...</p>
+                `,
+                firmaHTML: '',
+                contenidoHTML: `
+                    <div class="ii-contenedor">
+                        <header class="ii-encabezado">
+                            <h2 class="ii-titulo-formal">MIS ERRORES II</h2>
+                            <p class="ii-para">Para Adri,</p>
+                        </header>
+                        <div class="ii-seccion">
+                            <span class="ii-linea"></span>
+                            <h3>Mi Enojo</h3>
+                            <span class="ii-linea"></span>
+                        </div>
+                        <div class="ii-prosa">
+                    <p>Si bien sé que, a pesar de mis errores, no soy una mala persona —y mucho menos quiero justificar mis fallos, pues reconocerlos es prueba de ello—, y bueno, Adri, como está escrito en las cartas I y II, mi deseo no es dañarte, a pesar de que mis malditos errores lo hicieron. Y esta es prueba de ello: mi enojo. Sí, mi enojo. Sé que no es algo que nazca con intención de ser así, y me duele ser enojado, pero no porque mi esencia sea mala, sino por mi propia personalidad y mis propios errores; errores que me tienen hundido más y más en la miseria, arrastrando, destrozando y arrollando a quien se ponga en mi camino, como lo que soy: un caos andante, un ente de destrucción masiva sin que esa sea mi intención. Me duele ser así, que mis propios fallos hagan creer o pensar a los demás que soy malo, que perdí el interés o que simplemente convertí algo hermoso en algo rutinario.</p>
+                    <p>Y ese es el punto, porque este error es el que más me duele, ya que no es algo que simplemente se sane de la nada, sino algo que se debe tratar; y eso estuve haciendo, a pesar de que me costó y me costaba, y tú viste perfectamente que así fue, que poco a poco esto se iba arreglando. Este es el error principal por el cual tuvimos falta de comunicación, una comunicación que no se daba por el miedo a recaer en el enojo, en las peleas innecesarias y cosas así. Perdón por ser y demostrarte esas facetas de mí, mis errores y lo que realmente siento. Y si bien sé que quizá no leerás esto —o si lo lees tal vez no te interese o lo analices—, es mi deber decírtelo: cómo estos errores me joden de una manera que no tienes idea, y cómo el no comunicarme terminó todo en un estallido de emociones retenidas por la falta de comunicación de ambos, por no decir realmente cómo nos sentíamos. ¿Y por qué? Por este error en específico: mi enojo, el cual tú a toda costa evitabas porque siempre terminábamos en peleas innecesarias, absurdas y estúpidas por mi parte.</p>
+                    <p>Sé perfectamente que te dañé como no tienes idea, a pesar de que parecieran errores mínimos, y yo lo reconozco y me lamento profundamente escribiendo esto con impotencia y lágrimas en la cara: el cómo dañé a la persona que más quería por ser alguien caótico y desastroso, replanteándome si realmente soy o fui bueno, no solo contigo sino con todos, viendo que terminaste dañada por mi culpa cuando no tenías que terminar así. Sé que simplemente no te debo de importar en este momento y no te culpo; ni a mí mismo me importaba el rumbo de mi vida ni qué hacer con ella, hasta que llegaste tú: el único rayo de luz, la única persona que, a pesar de toda mi personalidad caótica y mis errores, tuvo el valor de amarme sabiendo cómo soy. Y si bien cambié en muchos aspectos, terminé fallando en otros; por eso en las cartas I y II te digo realmente lo que quiero, lo que quería y cosas que nunca llegué a decirte porque eran sorpresas, elecciones que salieron mal y ocasionaron confusiones, más errores y un sentimiento de vacío, algo que se sintió más como una rutina de todos los días —como ir a la escuela— que como algo maravilloso y nuevo cada día. Perdóname, Adri, por causarte todo este dolor que yo mismo ocasioné. Si bien quiero una oportunidad más donde pueda remediar estos errores, ya no sería de la forma que antes intentaba, sino de una manera distinta, más sincera, con tiempo y sin importar el lugar, la situación ni la hora, queriendo demostrarte que cambié, tal como está escrito en las cartas I y II.</p>
+                    <p>A pesar de mis errores, aun así me quisiste y nos confiamos cosas uno del otro que a cualquier persona le parecerían extrañas, raras o hasta peligrosas: el hecho de confiarle tanto a alguien que, como tus propias palabras dijeron, «no nos hemos conocido ni en persona para realmente decir que me conoces bien». Y no estás equivocada en absoluto con eso, pero ¿sabes en qué sí? En pensar que no te conozco bien sin habernos visto en persona, cuando, como te dije y te seguiré diciendo, no hay necesidad de conocer a una persona físicamente para conocerla realmente bien. Esa frase te la repetía aun estando en nuestra relación, y aunque trates de negarlo o mentirte a ti misma, sabes que no es así, que siempre tuve la razón con esas palabras. Con esto quiero que te des cuenta de cómo realmente te conozco y cómo realmente me conoces. ¿Sabes por qué? Me conoces tan bien porque sabes perfectamente que a la hora de tratar temas serios no soy el típico niño hablando, sino que parezco una persona mayor, adulta y sincera, y eso es porque me tocó madurar muy temprano. Sé que eso es difícil, y al madurar temprano lo hice arrastrando errores que están mal, como el no contar realmente cómo me siento y retener mis emociones.</p>
+                    <p>Como te dije antes de terminar, mi tristeza la convertía en odio, en ira y en enojo; perdóname por eso, por ser una persona estúpida que no sabe expresar cómo se siente realmente, no por miedo a ser objeto de burla, sino por algo mucho más grave: el hecho de pensar, creer y tratar de lidiar con todo yo solo. Ese es y fue mi mayor error, uno del cual me lamento: creer que puedo con todo solo, y que aunque tú querías apoyarme, estaba yo evitándote porque creía que podía solo. Hoy me doy cuenta de que no es así. Yo tengo unas palabras propias que les he dicho a muchos, aunque nunca las puse en práctica conmigo mismo: «Más vale llorar y decirle a una persona cómo realmente te sientes, a tratar de seguir como si nada a pesar de que por dentro deseas expresarte con alguien». Ese fue mi error, y esos son mis errores.</p>
+                    <p>Como te dije en anteriores cartas, hoy solo quiero una oportunidad más; una oportunidad que será distinta, de diferente manera y forma. ¿Y por qué lo hice de esta manera? Te preguntarás. Porque así quiero que entiendas, sepas y sientas que realmente son palabras genuinas, palabras sinceras y hechos que están al 100 % asegurados que serán tal y como dice cada letra de estas cartas, al pie de la letra. Reconozco mis errores, los cuales fueron los principales y ocasionaron un acto de impulso al actuar de esa manera tras retener emociones, sentimientos, pensamientos y hechos. Gracias por leer, Adri, y sin más nada que decir, espero que hayas leído esto y las anteriores, y solo volver a decirte una vez más...</p>
+                            <div class="ii-cierre">
+                                <p>CONFÍA EN MÍ UNA VEZ MÁS...</p>
+                            </div>
+                        </div>
+                        <footer class="ii-firma">
+                            <p>Con total sinceridad, Elías.</p>
+                        </footer>
+                    </div>
+                `
+            }
+        ];
+
+        let cartaActivaId = null;
+        let tamanoFuenteActual = 1.42;
+        let temporizadorCierre = null;
+        const tamanosGuardados = {};
+
+        function configFuente(carta) {
+            return Object.assign({ base: 1.42, min: 1.18, max: 1.85 }, carta && carta.fuente);
+        }
+
+        function cartaActiva() {
+            return CARTAS.find((item) => item.id === cartaActivaId);
+        }
+
+        /* Reinicia el scroll al inicio de forma instantánea (ignora scroll-behavior: smooth) */
+        function reiniciarScroll(cuerpo, progressBar) {
+            if (!cuerpo) return;
+            const previo = cuerpo.style.scrollBehavior;
+            cuerpo.style.scrollBehavior = 'auto';
+            cuerpo.scrollTop = 0;
+            cuerpo.scrollTo(0, 0);
+            cuerpo.style.scrollBehavior = previo;
+            if (progressBar) progressBar.style.width = '0%';
+        }
+
+        function renderizarSobres() {
+            const mesa = document.getElementById('mesaSobres');
+            if (!mesa) return;
+
+            mesa.innerHTML = CARTAS.map((carta) => {
+                const esErrores = carta.temaClase === 'tema-errores';
+                const esErroresII = carta.temaClase === 'tema-errores-ii';
+                const plieguesSVG = esErroresII ? `
+                    <svg class="pocket-creases" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <line x1="0" y1="0" x2="53" y2="52" stroke="#8C92A0" stroke-width="0.4" />
+                        <line x1="100" y1="0" x2="47" y2="52" stroke="#8C92A0" stroke-width="0.4" />
+                        <line x1="0" y1="100" x2="50" y2="44" stroke="#8C92A0" stroke-width="0.45" />
+                        <line x1="100" y1="100" x2="50" y2="44" stroke="#8C92A0" stroke-width="0.45" />
+                    </svg>` : esErrores ? `
+                    <svg class="pocket-creases" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <line x1="0" y1="0" x2="53" y2="52" stroke="#CFD2D9" stroke-width="0.35" />
+                        <line x1="100" y1="0" x2="47" y2="52" stroke="#CFD2D9" stroke-width="0.35" />
+                        <line x1="0" y1="100" x2="50" y2="44" stroke="#CFD2D9" stroke-width="0.4" />
+                        <line x1="100" y1="100" x2="50" y2="44" stroke="#CFD2D9" stroke-width="0.4" />
+                    </svg>` : '';
+
+                const etiquetaHTML = esErroresII ? `
+                    <div class="etq-destinatario">${carta.destinatario}</div>
+                    <div class="etq-titulo-formal">${carta.subtituloSobre}</div>` : esErrores ? `
+                    <div class="etiqueta-frente">
+                        <span class="etiqueta-numero">${carta.subtituloSobre}</span>
+                        <span class="etiqueta-nombre">${carta.destinatario}</span>
+                    </div>` : `
+                    <div class="etiqueta-frente">
+                        <span class="etiqueta-nombre">${carta.destinatario}</span>
+                        <span class="etiqueta-numero">${carta.subtituloSobre}</span>
+                    </div>`;
+
+                return `
+                    <div class="sobre-item ${carta.temaClase || ''}" id="item-sobre-${carta.id}">
+                        <div class="sobre-wrapper" role="button" tabindex="0" data-carta-id="${carta.id}" aria-label="Abrir carta ${carta.id} para Adri">
+                            <div class="sobre">
+                                <div class="hoja-preview">${carta.previewHTML || ''}</div>
+                                <div class="solapa-izquierda"></div>
+                                <div class="solapa-derecha"></div>
+                                ${plieguesSVG}
+                                <div class="solapa-inferior"></div>
+                                <div class="solapa-superior"></div>
+                                <div class="sello-cera"><span>${carta.sello}</span></div>
+                                ${etiquetaHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            mesa.querySelectorAll('.sobre-wrapper').forEach((wrapper) => {
+                const id = Number(wrapper.getAttribute('data-carta-id'));
+                wrapper.addEventListener('click', () => abrirCarta(id));
+                wrapper.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        abrirCarta(id);
+                    }
+                });
+            });
+        }
+
+        function abrirCarta(id) {
+            try {
+                const carta = CARTAS.find((item) => item.id === id);
+                const backdrop = document.getElementById('modalBackdrop');
+                const titulo = document.getElementById('modalTitulo');
+                const cuerpo = document.getElementById('modalCuerpo');
+                const firma = document.getElementById('modalFirma');
+                const textoBtnCerrar = document.getElementById('textoBtnCerrar');
+                const progressBar = document.getElementById('scrollProgressBar');
+                const textoBtnCerrarSup = document.getElementById('textoBtnCerrarSup');
+
+                if (!carta || !backdrop || !titulo || !cuerpo || !firma) return;
+
+                if (temporizadorCierre) {
+                    clearTimeout(temporizadorCierre);
+                    temporizadorCierre = null;
+                }
+
+                document.querySelectorAll('.sobre-item').forEach((el) => el.classList.remove('activo'));
+
+                cartaActivaId = id;
+                backdrop.classList.remove('tema-errores', 'tema-errores-ii');
+                if (carta.temaClase) {
+                    backdrop.classList.add(carta.temaClase);
+                }
+
+                if (carta.tituloModalHTML) {
+                    titulo.innerHTML = carta.tituloModalHTML;
+                } else {
+                    titulo.textContent = carta.tituloModal;
+                }
+
+                cuerpo.innerHTML = carta.contenidoHTML;
+
+                /* Tamaño de letra propio de cada carta (se recuerda por carta) */
+                const fuente = configFuente(carta);
+                tamanoFuenteActual = tamanosGuardados[id] !== undefined ? tamanosGuardados[id] : fuente.base;
+                cuerpo.style.setProperty('--reader-font-size', `${tamanoFuenteActual.toFixed(2)}rem`);
+                firma.innerHTML = carta.firmaHTML;
+                if (textoBtnCerrar) textoBtnCerrar.textContent = carta.textoBotonCerrar || 'Guardar en el sobre';
+                if (textoBtnCerrarSup) textoBtnCerrarSup.textContent = carta.textoBotonCerrar || 'Guardar carta';
+
+                const sobreActivo = document.getElementById(`item-sobre-${id}`);
+                if (sobreActivo) sobreActivo.classList.add('activo');
+
+                document.body.classList.add('carta-abierta');
+                backdrop.classList.add('abierto');
+                backdrop.setAttribute('aria-hidden', 'false');
+
+                /* Ahora el modal ya es visible: reiniciar scroll de verdad */
+                void cuerpo.offsetHeight;
+                reiniciarScroll(cuerpo, progressBar);
+                requestAnimationFrame(() => reiniciarScroll(cuerpo, progressBar));
+            } catch (error) {
+                console.error('Error al abrir la carta:', error);
+            }
+        }
+
+        function cerrarCarta() {
+            try {
+                const backdrop = document.getElementById('modalBackdrop');
+                const cuerpo = document.getElementById('modalCuerpo');
+                const progressBar = document.getElementById('scrollProgressBar');
+
+                if (backdrop) {
+                    backdrop.classList.remove('abierto');
+                    backdrop.setAttribute('aria-hidden', 'true');
+                }
+
+                if (cartaActivaId !== null) {
+                    const sobreActivo = document.getElementById(`item-sobre-${cartaActivaId}`);
+                    if (sobreActivo) sobreActivo.classList.remove('activo');
+                    cartaActivaId = null;
+                }
+
+                document.body.classList.remove('carta-abierta');
+
+                temporizadorCierre = setTimeout(() => {
+                    temporizadorCierre = null;
+                    if (cartaActivaId !== null) return; /* ya se abrió otra carta */
+                    reiniciarScroll(cuerpo, progressBar);
+                    if (backdrop) backdrop.classList.remove('tema-errores', 'tema-errores-ii');
+                }, 400);
+            } catch (error) {
+                console.error('Error al cerrar la carta:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarSobres();
+
+            const backdrop = document.getElementById('modalBackdrop');
+            const papelCarta = document.getElementById('papelCarta');
+            const btnCerrar = document.getElementById('btnCerrarCarta');
+            const btnCerrarSup = document.getElementById('btnCerrarCartaSup');
+            const cuerpo = document.getElementById('modalCuerpo');
+            const progressBar = document.getElementById('scrollProgressBar');
+            const btnReducir = document.getElementById('btnReducirFuente');
+            const btnAumentar = document.getElementById('btnAumentarFuente');
+
+            if (btnCerrar) {
+                btnCerrar.addEventListener('click', cerrarCarta);
+            }
+
+            if (btnCerrarSup) {
+                btnCerrarSup.addEventListener('click', cerrarCarta);
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', (event) => {
+                    if (event.target === backdrop) {
+                        cerrarCarta();
+                    }
+                });
+            }
+
+            if (papelCarta) {
+                papelCarta.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                });
+            }
+
+            if (cuerpo && progressBar) {
+                cuerpo.addEventListener('scroll', () => {
+                    const maxScroll = cuerpo.scrollHeight - cuerpo.clientHeight;
+                    const porcentaje = maxScroll > 0 ? (cuerpo.scrollTop / maxScroll) * 100 : 0;
+                    progressBar.style.width = `${Math.min(100, Math.max(0, porcentaje))}%`;
+                });
+            }
+
+            if (btnReducir && cuerpo) {
+                btnReducir.addEventListener('click', () => {
+                    const fuente = configFuente(cartaActiva());
+                    tamanoFuenteActual = Math.max(fuente.min, tamanoFuenteActual - 0.08);
+                    tamanosGuardados[cartaActivaId] = tamanoFuenteActual;
+                    cuerpo.style.setProperty('--reader-font-size', `${tamanoFuenteActual.toFixed(2)}rem`);
+                });
+            }
+
+            if (btnAumentar && cuerpo) {
+                btnAumentar.addEventListener('click', () => {
+                    const fuente = configFuente(cartaActiva());
+                    tamanoFuenteActual = Math.min(fuente.max, tamanoFuenteActual + 0.08);
+                    tamanosGuardados[cartaActivaId] = tamanoFuenteActual;
+                    cuerpo.style.setProperty('--reader-font-size', `${tamanoFuenteActual.toFixed(2)}rem`);
+                });
+            }
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && cartaActivaId !== null) {
+                    cerrarCarta();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
